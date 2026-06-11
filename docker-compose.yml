@@ -1,0 +1,80 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: educhain-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_this_root_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-educhain_verify}
+      MYSQL_USER: ${MYSQL_USER:-educhain}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_this_database_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - educhain_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend-springboot
+    container_name: educhain-backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-educhain_verify}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=utf8
+      DB_USERNAME: ${MYSQL_USER:-educhain}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-change_this_database_password}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be configured in .env}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      APP_PUBLIC_VERIFY_BASE_URL: ${APP_PUBLIC_VERIFY_BASE_URL:-http://localhost:3000}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-123456}
+      BLOCKCHAIN_ENABLED: ${BLOCKCHAIN_ENABLED:-false}
+      CHAIN_RPC_URL: ${CHAIN_RPC_URL:-http://host.docker.internal:8545}
+      CONTRACT_ADDRESS: ${CONTRACT_ADDRESS:-}
+      ISSUER_PRIVATE_KEY_FILE: ${ISSUER_PRIVATE_KEY_FILE:-}
+      PINATA_ENABLED: ${PINATA_ENABLED:-false}
+      PINATA_JWT: ${PINATA_JWT:-}
+      LOCAL_IPFS_DIR: /app/data/ipfs-metadata
+    ports:
+      - "8080:8080"
+    volumes:
+      - educhain_metadata:/app/data
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend-nextjs
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
+    container_name: educhain-frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  contract-tests:
+    build:
+      context: ./blockchain-hardhat
+    profiles: ["tools"]
+
+volumes:
+  educhain_mysql_data:
+  educhain_metadata:

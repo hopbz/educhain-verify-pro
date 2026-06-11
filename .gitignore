@@ -1,0 +1,17 @@
+node_modules
+.npm-cache
+.next
+target
+.env
+.env.local
+.DS_Store
+*.log
+cache
+artifacts
+coverage
+.tsbuildinfo
+data
+.idea
+.vscode
+.tmp/
+typechain-types/

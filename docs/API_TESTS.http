@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:8080
+@token = paste_jwt_here
+@certificateUid = paste_certificate_uid_here
+
+### Kiểm tra trạng thái khởi tạo
+GET {{baseUrl}}/api/setup/status
+
+### Tạo quản trị viên đầu tiên
+### Chỉ hoạt động khi bảng users đang trống
+POST {{baseUrl}}/api/setup/initialize
+Content-Type: application/json
+
+{
+  "fullName": "System Administrator",
+  "email": "admin@your-domain.example",
+  "password": "replace-with-a-strong-password",
+  "walletAddress": ""
+}
+
+### Đăng nhập
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@your-domain.example",
+  "password": "replace-with-a-strong-password"
+}
+
+### Thống kê
+GET {{baseUrl}}/api/certificates/stats
+Authorization: Bearer {{token}}
+
+### Tạo sinh viên
+POST {{baseUrl}}/api/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentCode": "STUDENT-001",
+  "fullName": "Student Name",
+  "email": "student@your-domain.example",
+  "major": "Computer Science",
+  "walletAddress": ""
+}
+
+### Phát hành chứng chỉ
+POST {{baseUrl}}/api/certificates/issue
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentCode": "STUDENT-001",
+  "studentName": "Student Name",
+  "studentEmail": "student@your-domain.example",
+  "studentMajor": "Computer Science",
+  "studentWalletAddress": "",
+  "title": "Certificate Title",
+  "courseName": "Course Name",
+  "description": "Certificate description",
+  "grade": "Excellent",
+  "issuedDate": "2026-06-06"
+}
+
+### Xác minh công khai
+GET {{baseUrl}}/api/public/verify/{{certificateUid}}
+
+### Thu hồi
+PATCH {{baseUrl}}/api/certificates/{{certificateUid}}/revoke
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reason": "Revocation reason"
+}

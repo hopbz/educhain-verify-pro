@@ -1,0 +1,158 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #f4f5f0;
+  --paper: #ffffff;
+  --ink: #14201f;
+  --muted: #66706d;
+  --line: #dfe3dc;
+  --navy: #102b2a;
+  --teal: #16776f;
+  --mint: #d9eee9;
+  --orange: #e7763d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--canvas);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #bce1da;
+  color: #102b2a;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .card {
+    @apply rounded-[20px] border border-[#dfe3dc] bg-white p-5 shadow-[0_1px_2px_rgba(16,43,42,0.03),0_12px_32px_rgba(16,43,42,0.045)] md:p-6;
+  }
+
+  .card-flat {
+    @apply rounded-[20px] border border-[#dfe3dc] bg-white;
+  }
+
+  .label {
+    @apply text-[11px] font-bold uppercase tracking-[0.16em] text-[#76807d];
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-[#d8ddd6] bg-white px-4 py-3 text-sm text-[#14201f] outline-none transition placeholder:text-[#9ca5a2] hover:border-[#b9c2bd] focus:border-[#16776f] focus:ring-4 focus:ring-[#16776f]/10;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-[#102b2a] px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19403e] hover:shadow-[0_10px_24px_rgba(16,43,42,0.18)] active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-[#16776f]/20 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-xl border border-[#d8ddd6] bg-white px-5 py-3 text-sm font-semibold text-[#253331] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#b9c2bd] hover:bg-[#f8f9f6] active:translate-y-0 active:scale-[0.98];
+  }
+
+  .page-title {
+    @apply text-3xl font-semibold tracking-[-0.035em] text-[#14201f] md:text-[40px] md:leading-[1.08];
+  }
+
+  .page-copy {
+    @apply mt-3 max-w-2xl text-sm leading-6 text-[#66706d] md:text-[15px];
+  }
+
+  .status-dot {
+    @apply inline-block h-2 w-2 rounded-full bg-emerald-500;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+  }
+}
+
+.page-enter {
+  animation: page-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.interactive-card {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease, border-color 320ms ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-4px);
+  border-color: #c8d1cb;
+  box-shadow: 0 18px 45px rgba(16, 43, 42, 0.09);
+}
+
+.modal-backdrop {
+  animation: fade-in 180ms ease-out both;
+}
+
+.modal-panel {
+  animation: modal-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.row-reveal {
+  animation: row-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--row-index, 0) * 45ms);
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-enter {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes row-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.subtle-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.mono-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
